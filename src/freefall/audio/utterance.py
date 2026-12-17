@@ -70,6 +70,11 @@ _STOP_WORDS = {
     "never mind",
     "nevermind",
     "freeze",
+    # Turkish (including dotless i from transcription)
+    "dur",
+    "iptal",
+    "ıptal",
+    "vazgeç",
     # French
     "arrête",
     "arrete",
@@ -127,7 +132,7 @@ _STOP_WORDS = {
     "отмена",
 }
 _STOP_WORDS = {_norm(w) for w in _STOP_WORDS}
-_POLITE = r"hey|ok|okay|please|freefall|s'il te plait|por favor|bitte|من فضلك"
+_POLITE = r"hey|ok|okay|please|lutfen|freefall|s'il te plait|por favor|bitte|من فضلك"
 _LEAD = re.compile(rf"^(?:(?:{_POLITE})\s+)+")
 _TRAIL = re.compile(rf"(?:\s+(?:{_POLITE}))+$")
 

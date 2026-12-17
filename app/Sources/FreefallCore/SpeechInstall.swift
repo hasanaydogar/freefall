@@ -4,6 +4,10 @@ extension LocalSpeechModel {
     /// The model onboarding suggests (local_speech.DEFAULT in the brain).
     public static let defaultID = "parakeet:v3"
     public var isDefault: Bool { id == Self.defaultID }
+
+    public func isRecommended(for language: String) -> Bool {
+        language == "tr" ? id == "whisper:small" : isDefault
+    }
 }
 
 /// The on-device speech model installer as a pure state machine: one model

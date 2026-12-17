@@ -247,7 +247,7 @@ final class AppState: ObservableObject {
     /// "Voice stays on this Mac": speech-to-text on a local Whisper server (README: Voice that stays on your Mac).
     @Published var voiceLocal: Bool { didSet { defaults.set(voiceLocal, forKey: "voiceLocal") } }
     /// Spoken language, ISO 639-1 ("" = detect).
-    @Published var voiceLanguage: String { didSet { defaults.set(voiceLanguage, forKey: "voiceLanguage") } }
+    @Published var voiceLanguage: String { didSet { defaults.set(voiceLanguage, forKey: "voiceLanguage"); speechChanged() } }
     /// How much pointer motion counts as "you took control" in Drive and Dry-run.
     @Published var pointerTolerance: PointerTolerance {
         didSet {
@@ -267,7 +267,9 @@ final class AppState: ObservableObject {
     var liveVoice: Bool { voiceOn && !quietSessions }
 
     var speechSettings: SpeechSettings {
-        SpeechSettings(enabled: voiceOn, engine: voiceEngine, voice: voiceName.isEmpty ? nil : voiceName, rate: voiceRate)
+        var settings = SpeechSettings(enabled: voiceOn, engine: voiceEngine, voice: voiceName.isEmpty ? nil : voiceName, rate: voiceRate)
+        settings.language = voiceLanguage
+        return settings
     }
 
     /// The running session keeps its engine; swap it for the new settings.
@@ -282,12 +284,14 @@ final class AppState: ObservableObject {
     static let testReplyText = "Hi, I'm Freefall. Hold the talk keys and tell me what to do."
     var testVoice: SpeechEngine?
 
-    func playTestReply(_ text: String = AppState.testReplyText) {
+    func playTestReply(_ text: String? = nil) {
         testVoice?.stop()
         var s = speechSettings
         s.enabled = true
         testVoice = Speech.make(s, openAIKey: { KeychainStore.read(account: "OPENAI_API_KEY") })
-        testVoice?.speak(text)
+        testVoice?.speak(text ?? (voiceLanguage == "tr"
+            ? "Merhaba, ben Freefall. Konuşma tuşlarını basılı tutup ne yapmamı istediğini söyle."
+            : Self.testReplyText))
     }
 
     /// Opens onboarding again (Settings > General). Set by the app delegate.

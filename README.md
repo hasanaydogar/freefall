@@ -20,6 +20,17 @@
 
 Freefall is a voice and screen agent for macOS that works with any model: OpenAI, Anthropic, Google Gemini, OpenRouter or a model running on your own machine. It streams your screen and your voice, starts acting while you are still talking, and hands quick judgments to a fast decision model so the big model only plans.
 
+## Freefall TR ile Türkçe kullanım
+
+Bu fork macOS’ta bas-konuş komutlarını ve sesli yanıtları Türkçe kullanmak içindir. Menülerin çoğu İngilizcedir.
+
+1. Kaynak koddan kurulum için Python 3.12 veya 3.13 kullanın. `FREEFALL_TR_APP=1 make app-debug` komutu orijinal uygulamadan ayrı kimlikle derler. Swift 6.4 Command Line Tools ile “Unknown error parsing property list” hatası alırsanız `FREEFALL_TR_APP=1 FREEFALL_BUILD_SYSTEM=native make app-debug` çalıştırın. Testler için aynı ortam değişkeniyle `make test` kullanabilirsiniz.
+2. `app/build/Freefall.app` dosyasını Uygulamalar klasörüne **Freefall TR.app** adıyla kopyalayın. Kaynak klasörünü ve `.venv` dizinini yerinde tutun. Ekran kaydı, erişilebilirlik ve mikrofon izinlerini Freefall TR için verin.
+3. **Settings → Voice → Language → Türkçe** seçin. Whisper Small modelini indirin ve seçin. Sesli yanıtları açın. Sistem sesini varsayılanda bırakırsanız uygulama önce Türkçe bir ses arar. CLI için `.venv/bin/python -m freefall.cli speech-model install whisper:small` ve `serve --stt whisper:small --stt-language tr` seçeneklerini kullanın.
+4. Önce **Dry-run** modunda konuşma kısayolunu basılı tutarak “Notlar uygulamasını aç” veya “Bu sayfayı iki cümlede özetle” deyin. “Dur”, “İptal” ve “Vazgeç” tek başına görevi keser. Algılanmazsa Esc tuşuna iki kez basın. Özel isimleri ve dikte edilen metni kontrol edin. “Safari’yi aç” gibi kısa komutları yazıyla da verebilirsiniz.
+
+Yerel Whisper sesi Mac’te işler. Live modu kapalı kalır. Metin ve izin verilen ekran içeriği seçtiğiniz model sağlayıcısına gidebilir. Modelin kullandığı dahili komutlar İngilizcedir.
+
 ## Install
 
 macOS 14 or later on Apple silicon; Intel Macs are not supported ([see below](#intel-mac)). Windows and Linux are in preview: a Windows MSI (not signed yet) and a Linux AppImage are on the [releases page](https://github.com/walidboulanouar/freefall/releases).
@@ -279,7 +290,7 @@ stt_language = "fr"
 
 Restart the brain for the change to take effect (quit and reopen the app if it starts the brain for you). For a brain you start yourself, you can also set `FREEFALL_STT_LANGUAGE=fr`. The code goes to speech-to-text (OpenAI, Groq, a compatible server, whisper-local or Gemini) and tells the planner how to read you; Live mode detects the language itself. Leave it unset or empty to keep automatic language detection.
 
-The on-device Canary model uses this setting for English (`en`), French (`fr`), German (`de`) and Spanish (`es`). With `auto` or another language, Canary keeps its usual language preference. On-device Parakeet and Whisper still detect the language themselves.
+The on-device Canary model uses this setting for English (`en`), French (`fr`), German (`de`) and Spanish (`es`). With `auto` or another language, Canary keeps its usual language preference. On-device Parakeet detects the language itself. On-device Whisper uses Turkish when explicitly selected and detects the language otherwise.
 
 **Permissions.** Onboarding walks you through each one and opens the right System Settings page.
 

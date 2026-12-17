@@ -8,6 +8,16 @@ import Testing
 /// FREEFALL_REPLY_WAV=<path> also writes the audio to a WAV there, so a
 /// speech-to-text check can compare it with the reply text (README: Voice that stays on your Mac).
 @Suite struct SpokenReplyTests {
+    @Test func turkishSystemVoiceRespectsSelectionAndAvailability() {
+        var settings = SpeechSettings()
+        #expect(settings.systemVoiceID { _ in "unused" } == nil)
+        settings.language = "tr"
+        #expect(settings.systemVoiceID { $0 } == "tr-TR")
+        #expect(settings.systemVoiceID { _ in nil } == nil)
+        settings.voice = "chosen"
+        #expect(settings.systemVoiceID { _ in "unused" } == "chosen")
+    }
+
     static let reply = "I typed hello"
 
     /// Renders `u` and returns (frames, sample rate, peak 0...1).

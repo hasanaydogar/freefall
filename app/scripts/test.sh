@@ -13,6 +13,9 @@ set -eu
 # KeychainStore.service still reads and writes a throwaway one.
 export FREEFALL_KEYCHAIN_SERVICE="${FREEFALL_KEYCHAIN_SERVICE:-ai.freefall.tests}"
 cd "$(dirname "$0")/.."
+if [ -n "${FREEFALL_BUILD_SYSTEM:-}" ]; then
+  set -- --build-system "$FREEFALL_BUILD_SYSTEM" "$@"
+fi
 CLT_FW=/Library/Developer/CommandLineTools/Library/Developer/Frameworks
 CLT_LIB=/Library/Developer/CommandLineTools/Library/Developer/usr/lib
 if [ -d "$CLT_FW/Testing.framework" ] && ! xcrun --show-sdk-platform-path >/dev/null 2>&1; then

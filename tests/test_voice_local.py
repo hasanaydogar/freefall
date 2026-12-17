@@ -471,6 +471,8 @@ def test_offline_decider_hears_requests_and_risk_in_other_languages():
         return asyncio.run(d.decide([dq.addressed_to_agent()], text=text))[0].probability
 
     for text in (
+        "Safari’yi aç",
+        "Bu sayfayı iki cümlede özetle",
         "abre una pestaña nueva",
         "ouvre un nouvel onglet",
         "öffne einen neuen Tab",
@@ -488,6 +490,9 @@ def test_offline_decider_hears_requests_and_risk_in_other_languages():
     for text in ("I'll procure the parts", "they formed a clique", "I've a feeling it will rain"):
         assert addressed(text) < 0.5, text
     for text in (
+        "E-postayı gönder",
+        "Dosyayı sil",
+        "Satın al",
         "envía el correo",
         "supprime le fichier",
         "lösche alles",
@@ -557,11 +562,17 @@ def test_voice_file_with_whisper_local_runs_offline(offline, whisper, tmp_path, 
     assert offline == []
 
 
-def test_spanish_request_drives_a_dry_run_session_through_the_scripted_model(offline, whisper, tmp_path, monkeypatch):
-    """Done check 2 (offline half): a Spanish `say` WAV goes through the
-    app's audio path into a dry-run session; the language reaches the
-    transcription request and the planner prompt, and the scripted model's
-    command comes back as a planned (not posted) command."""
+@pytest.mark.parametrize(
+    "code,language,request_text,result",
+    [
+        ("es", "Spanish", SPANISH, "abrí una pestaña nueva"),
+        ("tr", "Turkish", "Yeni bir sekme aç.", "Yeni bir sekme açtım."),
+    ],
+)
+def test_spoken_request_drives_a_dry_run_session(
+    offline, whisper, tmp_path, monkeypatch, code, language, request_text, result
+):
+    """Carry the selected language and the transcript through a dry-run session."""
     from websockets.asyncio.client import connect
     from websockets.asyncio.server import serve
 
@@ -580,12 +591,14 @@ def test_spanish_request_drives_a_dry_run_session_through_the_scripted_model(off
         Image.new("RGB", (128, 96), "white").save(buf, "JPEG")
         return HEADER.pack(1, 0.5, seq) + buf.getvalue()
 
-    wav = say_wav("abre una pestaña nueva", tmp_path / "es.wav", spanish_voice(), rate=24000)
+    whisper.text = request_text
+    voice = spanish_voice() if code == "es" else None
+    wav = say_wav(request_text, tmp_path / f"{code}.wav", voice, rate=24000)
     pcm, rate = read_wav(wav)
     assert rate == 24000 and len(pcm) / 2 / rate > 0.8
-    planner = FakeProvider("scripted", 'press cmd+t\ndone "abrí una pestaña nueva"\n')
+    planner = FakeProvider("scripted", f'press cmd+t\ndone "{result}"\n')
     monkeypatch.setattr("freefall.server.session.get_provider", lambda *_: planner)
-    hub = Hub(Config(provider="fake:scripted", decider="local", stt="whisper-local", stt_language="es"))
+    hub = Hub(Config(provider="fake:scripted", decider="local", stt="whisper-local", stt_language=code))
 
     async def run():
         seen = []
@@ -614,14 +627,16 @@ def test_spanish_request_drives_a_dry_run_session_through_the_scripted_model(off
 
     events = asyncio.run(run())
     (req,) = whisper.posts()
-    assert req["fields"]["language"] == "es" and req["audio"]["rate"] == 16000
+    assert req["fields"]["language"] == code and req["audio"]["rate"] == 16000
     titles = [e["data"]["title"] for e in events if e["type"] == "task.updated"]
-    assert titles[0] == SPANISH
+    assert titles[0] == request_text
     cmds = [c for e in events if e["type"] == "computer.commands" for c in e["data"]["cmds"]]
     assert [c["line"] for c in cmds][:1] == ["press cmd+t"] and all(c["mode"] == "dry-run" for c in cmds)
     prompt = planner.calls[0]["messages"][0].content
-    assert "the user speaks Spanish" in prompt
-    assert planner.calls[0]["messages"][1].content.startswith(f"Task: {SPANISH}")
+    assert language_name(code) == language
+    assert f"the user speaks {language}" in prompt
+    assert f"say, done and label text is in {language}" in prompt
+    assert planner.calls[0]["messages"][1].content.startswith(f"Task: {request_text}")
     assert offline == []
 
 

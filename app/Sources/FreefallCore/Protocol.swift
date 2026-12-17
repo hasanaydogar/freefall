@@ -158,6 +158,16 @@ public struct LocalSpeechModel: Equatable, Sendable, Identifiable {
     public let size: String
     public let note: String
 
+    public func note(for language: String) -> String {
+        guard language == "tr" else { return note }
+        switch id {
+        case "whisper:small": return "Türkçe için önerilir. Tek kelimelik komutlarda zorlanabilir."
+        case "whisper:turbo": return "Türkçe destekler. Intel Mac’lerde yavaş çalışabilir ve 4 GB’a kadar bellek kullanabilir."
+        case "parakeet:v3", "canary:180m-flash": return "Türkçe için Whisper Small veya Whisper Turbo seçin."
+        default: return note
+        }
+    }
+
     public static let all: [LocalSpeechModel] = [
         .init(id: "parakeet:v3", name: "Parakeet v3", size: "670 MB",
               note: "Recommended. Accurate and quick, 25 European languages."),

@@ -275,6 +275,12 @@ def match(
             return None
         return Intent("type", text=body)
 
+    # Turkish marks a proper name with an apostrophe and accusative suffix.
+    # Without the suffix, limit matches to familiar apps ("bunu aç" = open this).
+    tr = re.fullmatch(r"(\w+)('y?[ıiuü]|\s+uygulamasını)?\s+aç", unicodedata.normalize("NFC", s), re.I)
+    if tr and (tr[2] or tr[1].lower() in {"safari", "chrome", "firefox", "notlar", "notes", "finder"}):
+        verb, rest = "open", tr[1]
+
     if verb == "open" and rest:
         name = re.sub(r"^(the|my)\s+", "", rest, flags=re.I).strip()
         name = re.sub(r"\s(app|application)$", "", name, flags=re.I).strip()

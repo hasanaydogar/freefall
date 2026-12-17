@@ -167,7 +167,7 @@ struct SpeechRecognitionSection: View {
                     .disabled(models.working != nil)
                 }
             }
-            Text(m.note).font(T.callout).foregroundStyle(P.ink2)
+            Text(m.note(for: state.voiceLanguage)).font(T.callout).foregroundStyle(P.ink2)
             if case .failed(let why) = models.state(m.id) { Text(why).font(T.callout).foregroundStyle(.red) }
             if let why = models.removalErrors[m.id] { Text(why).font(T.callout).foregroundStyle(.red) }
         }

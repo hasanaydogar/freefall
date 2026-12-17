@@ -29,6 +29,13 @@ public struct SpeechSettings: Equatable, Sendable {
     /// On-device: an AVSpeechSynthesisVoice identifier (nil = the system
     /// voice for the user's language). Cloud: an OpenAI voice name.
     public var voice: String?
+    public var language = ""
+
+    func systemVoiceID(lookup: (String) -> String?) -> String? {
+        if engine == .system, let voice { return voice }
+        return language == "tr" ? lookup("tr-TR") : nil
+    }
+
     /// 0...1, 0.5 is normal speed.
     public var rate: Double = 0.5
 
@@ -47,7 +54,8 @@ public enum Speech {
     /// voice needs an OpenAI key; without one the on-device voice speaks.
     public static func make(_ s: SpeechSettings, openAIKey: () -> String?) -> SpeechEngine? {
         guard s.enabled else { return nil }
-        let local = SystemSpeech(voice: s.engine == .system ? s.voice : nil, rate: s.rate)
+        let id = s.systemVoiceID { AVSpeechSynthesisVoice(language: $0)?.identifier }
+        let local = SystemSpeech(voice: id, rate: s.rate)
         if s.engine == .openai, let key = openAIKey()?.trimmingCharacters(in: .whitespacesAndNewlines), !key.isEmpty {
             let voice = s.voice.flatMap { SpeechSettings.cloudVoices.contains($0) ? $0 : nil } ?? "alloy"
             return OpenAISpeech(key: key, voice: voice, rate: s.rate, fallback: local)

@@ -8,6 +8,12 @@ private func ended(_ s: inout SpeechInstall) -> String? { s.ended() }
 /// The on-device speech installer's states, fed with the lines the brain's
 /// `speech-model` command prints. No model, no download.
 @Suite struct SpeechInstallTests {
+    @Test func turkishRecommendation() {
+        let models = LocalSpeechModel.all.filter { $0.isRecommended(for: "tr") }
+        #expect(models.map(\.id) == ["whisper:small"])
+        #expect(LocalSpeechModel.all.filter { $0.isRecommended(for: "") } == LocalSpeechModel.all.filter { $0.isDefault })
+    }
+
     @Test func nothingDownloadsUntilPickedThenProgressThenReady() {
         var s = SpeechInstall()
         #expect(s.working == nil)

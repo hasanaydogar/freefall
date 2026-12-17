@@ -98,11 +98,20 @@ sign() {
   if [ -n "$SIGN_KC" ]; then codesign --keychain "$SIGN_KC" "$@"; else codesign "$@"; fi
 }
 
+# Swift 6.4's swiftbuild can fail parsing property lists with standalone CLT.
+build_swift() {
+  if [ -n "${FREEFALL_BUILD_SYSTEM:-}" ]; then
+    swift build --build-system "$FREEFALL_BUILD_SYSTEM" "$@"
+  else
+    swift build "$@"
+  fi
+}
+
 echo "==> swift build -c $CONFIG (FreefallApp, FixtureApp, freefall-client)"
-swift build -c "$CONFIG" --product FreefallApp
-swift build -c "$CONFIG" --product FixtureApp
-swift build -c "$CONFIG" --product freefall-client
-BIN="$(swift build -c "$CONFIG" --show-bin-path)"
+build_swift -c "$CONFIG" --product FreefallApp
+build_swift -c "$CONFIG" --product FixtureApp
+build_swift -c "$CONFIG" --product freefall-client
+BIN="$(build_swift -c "$CONFIG" --show-bin-path)"
 
 make_app() {
   name="$1"; exe="$2"; plist="$3"; ents="$4"; icon="${5:-}"
@@ -115,6 +124,12 @@ make_app() {
     cp "$icon" "$app/Contents/Resources/$(basename "$icon")"
   fi
   if [ "$name" = Freefall ]; then
+    # macOS tracks privacy grants by bundle identity and signing requirement.
+    if [ "${FREEFALL_TR_APP:-0}" = 1 ]; then
+      plutil -replace CFBundleIdentifier -string com.hasanaydogar.freefall.tr "$app/Contents/Info.plist"
+      plutil -replace CFBundleDisplayName -string "Freefall TR" "$app/Contents/Info.plist"
+      plutil -replace CFBundleName -string "Freefall TR" "$app/Contents/Info.plist"
+    fi
     # The benchmark's model picks (best overall, best value, best local per
     # provider), read by the app for its defaults and the Models page.
     cp ../src/freefall/model_picks.json "$app/Contents/Resources/model_picks.json"

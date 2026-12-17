@@ -51,10 +51,11 @@ IMPERATIVE = re.compile(
 )
 
 
-# The same two lists in the languages the docs cover (es, fr, de, pt, ru with
+# The same two lists in the languages the docs cover (es, fr, de, pt, tr, ru with
 # word boundaries; ar, hi, zh, ja, ko as plain substrings, since their words
 # are not split by \b). More risk words only ever ask for more confirmations.
 _RISKY_WORDS = (
+    "gönder|gönderin|gönderme|sil|silin|kaldır|satın al|öde|ödeme|yayımla|yayınla|para aktar|şifre|oturum aç|"  # tr
     "envía|enviar|envia|manda|mandar|borra|borrar|elimina|eliminar|compra|comprar|paga|pagar|publica|publicar|"
     "transfiere|transferir|suprimir|pago|contraseña|iniciar sesión|darse de baja|darme de baja|"
     "cancelar (?:la )?suscripción|realizar pedido|enviando|envío|envíos|eliminando|eliminación|borrando|"
@@ -92,6 +93,7 @@ RISKY_I18N_PLAIN = re.compile(
     "주문하|주문 확정|지우기|제거|탈퇴|보냈|보낼|삭제하|구입|송신"  # ko
 )
 _IMPERATIVE_WORDS = (
+    "aç|kapat|tıkla|bul|ara|göster|yaz|kaydır|özetle|başlat|durdur|lütfen|"  # tr
     "abre|abrir|busca|buscar|haz clic|pulsa|escribe|muestra|cierra|encuentra|por favor|"  # es
     "ouvre|ouvrir|cherche|écris|montre|va sur|ferme|trouve|s'il te plaît|s'il vous plaît|"  # fr
     "öffne|öffnen|suche|klick|klicke|tippe|schreib|schreibe|zeig|zeige|geh zu|schließe|finde|bitte|"  # de

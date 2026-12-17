@@ -78,6 +78,11 @@ def test_noise_tags_are_not_a_request():
     [
         "Stop.",
         "stop",
+        "dur",
+        "Lütfen dur!",
+        "İPTAL!",
+        "ıptal",
+        "vazgeç",
         "STOP!",
         "Stop, stop.",
         "please stop",
@@ -112,6 +117,10 @@ def test_stop_words(text):
 @pytest.mark.parametrize(
     "text",
     [
+        "zamanlayıcıyı durdur",
+        "Notlar’a dur yaz",
+        "iptal etme",
+        "Gönderme",
         "stop the timer",
         "open the stopwatch",
         "type stop",
